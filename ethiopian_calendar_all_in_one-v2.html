@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="am">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123b35">
+  <meta name="description" content="A simple Ethiopian calendar with Ethiopian and Gregorian dates, holidays, and dark mode.">
+  <title>የኢትዮጵያ ቀን መቁጠሪያ</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23123b35'/%3E%3Ccircle cx='64' cy='64' r='42' fill='%23e5b85c'/%3E%3Cpath d='M64 28v72M28 64h72M39 39l50 50M89 39 39 89' stroke='%23123b35' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='64' cy='64' r='17' fill='%23fffefa'/%3E%3C/svg%3E">
+  <style>
+    :root{
+      --forest:#102d29;
+      --forest2:#17483f;
+      --gold:#d8a94e;
+      --gold-light:#f2d99e;
+      --cream:#fbf7ed;
+      --paper:#fffdf8;
+      --ink:#20312d;
+      --muted:#87918b;
+      --line:#eee5d4;
+      --red:#a93d35;
+      --surface-alt:#faf8f1;
+      --input-bg:#fff;
+      --result-bg:#f6f0df;
+      --chip-bg:#f8f5eb;
+      --chip-border:#f0e8d8;
+      --holiday-bg:#fdf2ee;
+      --holiday-border:#f0d2c8;
+      --btn-border:#e7dcc7;
+    }
+    [data-theme="dark"]{
+      --forest:#2dd4bf;
+      --forest2:#14b8a6;
+      --gold:#e5b85c;
+      --gold-light:#f2d99e;
+      --cream:#0b1412;
+      --paper:#13201d;
+      --ink:#eef4f1;
+      --muted:#9aaea6;
+      --line:#243833;
+      --red:#f87171;
+      --surface-alt:#1a2b27;
+      --input-bg:#101c19;
+      --result-bg:#1c2f2a;
+      --chip-bg:#182723;
+      --chip-border:#253a35;
+      --holiday-bg:#331c1a;
+      --holiday-border:#592d29;
+      --btn-border:#2c433d;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;transition:background .25s ease,color .25s ease}
+    .app{max-width:760px;margin:0 auto;padding:22px 17px 32px}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}
+    .top-actions{display:flex;align-items:center;gap:8px}
+    .brand{display:flex;gap:12px;align-items:center}
+    .brand-mark{width:43px;height:43px;border-radius:14px;background:#102d29;display:grid;place-items:center;font-size:23px;box-shadow:0 5px 13px #102d2925}
+    .brand strong{display:block;font-family:Georgia,serif;font-size:18px;color:var(--forest);letter-spacing:-.3px}
+    .brand small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+    .ghost{border:1px solid var(--btn-border);background:var(--paper);border-radius:30px;padding:9px 14px;font-weight:800;color:var(--forest);cursor:pointer;transition:background .2s,border-color .2s}
+    .ghost:hover{border-color:var(--gold)}
+    .hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#102d29 0%,#1b5145 72%,#286b58 100%);color:white;border-radius:26px;padding:27px 25px 28px;box-shadow:0 14px 28px #102d2925}
+    .hero:before,.hero:after{content:"";position:absolute;border:1px solid #e4bd6b35;border-radius:50%;width:180px;height:180px;right:-50px;top:-70px}
+    .hero:after{width:130px;height:130px;right:-24px;top:-44px}
+    .hero-copy{position:relative;z-index:1}
+    .eyebrow{font-size:9px;font-weight:900;letter-spacing:2px;color:var(--gold-light)}
+    .hero h1{font:500 clamp(27px,6vw,39px)/1.15 Georgia,serif;margin:12px 0 8px;max-width:450px}
+    .hero p{margin:0;color:#d8e4dc;font-size:12px}
+    .sun-symbol{position:absolute;right:26px;bottom:14px;font-size:73px;color:var(--gold-light);opacity:.92;text-shadow:0 0 30px #eacb8055}
+    .calendar-card,.holidays-card,.converter-card,.months-card{background:var(--paper);border:1px solid var(--line);border-radius:23px;padding:20px;margin-top:17px;box-shadow:0 7px 20px #00000010}
+    .month-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:19px}
+    .month-heading{text-align:center}
+    .month-heading h2{margin:0;font:500 27px Georgia,serif;color:var(--forest)}
+    .month-heading p{margin:5px 0 0;color:var(--muted);font-size:11px;letter-spacing:1px}
+    .nav-btn{border:1px solid var(--btn-border);background:var(--surface-alt);color:var(--forest);width:40px;height:40px;border-radius:50%;font-size:25px;line-height:1;cursor:pointer;transition:.2s}
+    .nav-btn:active{transform:scale(.94);background:var(--gold-light);color:#102d29}
+    .weekdays,.days-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+    .weekdays{margin-bottom:8px}
+    .weekdays div{text-align:center;color:var(--muted);font-size:10px;font-weight:800;padding:7px 0}
+    .day{min-height:55px;border:1px solid transparent;background:var(--surface-alt);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:15px;color:var(--ink);position:relative;cursor:pointer}
+    .day.empty{background:transparent;cursor:default}
+    .day.is-holiday{background:var(--holiday-bg);border-color:var(--holiday-border)}
+    .day.today{background:#102d29;color:#fff;font-weight:800;box-shadow:0 5px 12px #102d2930}
+    [data-theme="dark"] .day.today{background:#2dd4bf;color:#0b1412}
+    .day.selected{border-color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold)}
+    .day .greg{font-size:9px;color:var(--muted)}
+    .day.today .greg{color:#d8e4dc}
+    [data-theme="dark"] .day.today .greg{color:#0b1412;opacity:.75}
+    .day .dot{width:6px;height:6px;border-radius:50%;background:var(--red);position:absolute;bottom:5px}
+    .selected-holiday-banner{margin-top:12px;padding:11px 14px;border-radius:12px;background:var(--holiday-bg);border:1px solid var(--holiday-border);color:var(--ink);font-size:13px;font-weight:700;display:none}
+    .selected-holiday-banner.show{display:block}
+    .calendar-footer{display:flex;align-items:center;justify-content:space-between;margin-top:17px;padding-top:14px;border-top:1px solid var(--line)}
+    .today-btn{background:var(--gold);color:#2c291f;border:0;border-radius:30px;padding:10px 18px;font-weight:800;cursor:pointer}
+    .legends{display:flex;align-items:center;gap:14px}
+    .legend{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:11px}
+    .legend i{width:8px;height:8px;background:#102d29;border-radius:50%;display:inline-block}
+    [data-theme="dark"] .legend i.today-dot{background:#2dd4bf}
+    .legend i.holiday-dot{background:var(--red)}
+    .section-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+    .section-heading h2{font:500 24px Georgia,serif;color:var(--forest);margin:5px 0 0}
+    .tool-icon{font-size:22px;color:var(--forest);background:var(--result-bg);width:44px;height:44px;display:grid;place-items:center;border-radius:15px}
+    .holidays-list{display:grid;gap:8px}
+    .holiday-item{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--holiday-bg);border:1px solid var(--holiday-border);border-radius:12px;padding:11px 14px;font-size:13px}
+    .holiday-item strong{color:var(--red)}
+    .holiday-item span{color:var(--muted);font-size:12px}
+    .no-holidays{color:var(--muted);font-size:13px;margin:0}
+    label{display:block;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:8px}
+    .convert-row{display:flex;gap:8px}
+    .convert-row input{min-width:0;flex:1;border:1px solid var(--btn-border);border-radius:12px;padding:12px;font:inherit;background:var(--input-bg);color:var(--ink)}
+    .convert-row button{border:0;background:#102d29;color:white;border-radius:12px;padding:0 18px;font-weight:800;cursor:pointer}
+    [data-theme="dark"] .convert-row button{background:#2dd4bf;color:#0b1412}
+    .result{background:var(--result-bg);border-left:3px solid var(--gold);border-radius:10px;padding:13px;margin-top:12px;color:var(--forest);font-weight:800;font-size:14px;line-height:1.6;min-height:48px}
+    .months-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .month-chip{width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;background:var(--chip-bg);padding:11px 12px;border:1px solid var(--chip-border);border-radius:12px;font-size:12px;cursor:pointer;transition:background .2s,transform .2s}
+    .month-chip strong{color:var(--forest)}
+    .month-chip span{color:var(--muted);font-size:10px}
+    .month-chip.active{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+    .month-chip:active{background:var(--gold-light);transform:scale(.97)}
+    .month-chip:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+    footer{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;padding:22px 4px 0}
+    @media(min-width:600px){
+      .app{padding:30px 24px}
+      .day{min-height:63px}
+      .calendar-card,.holidays-card,.converter-card,.months-card{padding:24px}
+      .months-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+    }
+    @media(max-width:380px){
+      .app{padding:15px 12px}
+      .calendar-card,.holidays-card{padding:14px}
+      .day{min-height:47px}
+      .weekdays,.days-grid{gap:3px}
+      .hero{padding:22px}
+      .sun-symbol{font-size:59px}
+      .month-heading h2{font-size:22px}
+    }
+  
+    /* Ethiopian cultural color treatment: green, gold and red with woven-inspired motifs */
+    body{
+      background-color:var(--cream);
+      background-image:
+        radial-gradient(ellipse at 8% 10%,rgba(0,120,70,.16),transparent 31%),
+        radial-gradient(ellipse at 92% 28%,rgba(190,35,45,.13),transparent 30%),
+        radial-gradient(ellipse at 48% 100%,rgba(226,174,55,.18),transparent 38%),
+        repeating-linear-gradient(45deg,transparent 0 18px,rgba(0,120,70,.045) 18px 20px,transparent 20px 38px),
+        repeating-linear-gradient(-45deg,transparent 0 24px,rgba(190,35,45,.035) 24px 26px,transparent 26px 48px);
+    }
+    .hero{
+      background-color:#075638;
+      background-image:
+        linear-gradient(125deg,rgba(0,77,48,.97),rgba(16,104,66,.94) 58%,rgba(143,35,39,.92)),
+        repeating-linear-gradient(45deg,transparent 0 12px,rgba(255,213,95,.20) 12px 14px,transparent 14px 27px),
+        repeating-linear-gradient(-45deg,transparent 0 17px,rgba(255,255,255,.08) 17px 19px,transparent 19px 35px);
+      border:1px solid rgba(224,177,69,.55);
+    }
+    .brand-mark{background:linear-gradient(145deg,#087443 0 34%,#e4b83f 34% 67%,#b52d36 67%);color:#fff}
+    .calendar-card,.holidays-card,.converter-card,.months-card{
+      border-top:3px solid transparent;
+      border-image:linear-gradient(90deg,#087443 0 33%,#e4b83f 33% 66%,#b52d36 66%) 1;
+    }
+    .today-btn{background:linear-gradient(100deg,#087443,#d9ad38 55%,#b52d36);color:#fff;text-shadow:0 1px 1px #3335}
+    [data-theme="dark"] body{
+      background-image:radial-gradient(ellipse at 8% 10%,rgba(45,212,130,.13),transparent 31%),radial-gradient(ellipse at 92% 28%,rgba(248,113,113,.11),transparent 30%),radial-gradient(ellipse at 48% 100%,rgba(229,184,92,.12),transparent 38%),repeating-linear-gradient(45deg,transparent 0 18px,rgba(45,212,130,.035) 18px 20px,transparent 20px 38px),repeating-linear-gradient(-45deg,transparent 0 24px,rgba(248,113,113,.03) 24px 26px,transparent 26px 48px);
+    }
+
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">🇪🇹</span>
+        <div>
+          <strong id="appTitle">Ethiopian Calendar</strong>
+          <small id="appSubtitle">Your dates, your tradition</small>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="themeBtn" class="ghost" aria-label="የጨለማ ሁኔታን ቀይር">🌙 ጨለማ</button>
+        <button id="numeralBtn" class="ghost" aria-label="የግዕዝ ቁጥሮችን ቀይር" aria-pressed="true">፩፪ ግዕዝ ✓</button>
+        <button id="langBtn" class="ghost" aria-label="ቋንቋ ቀይር">EN</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow" id="todayLabel">TODAY IN ETHIOPIA</span>
+        <h1 id="todayDate">Loading…</h1>
+        <p id="gregorianToday"></p>
+      </div>
+      <div class="sun-symbol" aria-hidden="true">☀</div>
+    </section>
+
+    <section class="calendar-card">
+      <div class="month-toolbar">
+        <button id="prevMonth" class="nav-btn" aria-label="ያለፈው ወር">‹</button>
+        <div class="month-heading">
+          <h2 id="monthName"></h2>
+          <p id="yearName"></p>
+        </div>
+        <button id="nextMonth" class="nav-btn" aria-label="ቀጣይ ወር">›</button>
+      </div>
+      <div class="weekdays" id="weekdays"></div>
+      <div class="days-grid" id="daysGrid"></div>
+      <div id="selectedHolidayBanner" class="selected-holiday-banner" aria-live="polite"></div>
+      <div class="calendar-footer">
+        <button id="todayBtn" class="today-btn">Today</button>
+        <div class="legends">
+          <span class="legend"><i class="today-dot"></i><span id="todayLegend">Today</span></span>
+          <span class="legend"><i class="holiday-dot"></i><span id="holidayLegend">Holiday</span></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="holidays-card">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow" id="holidaysEyebrow">PUBLIC HOLIDAYS</span>
+          <h2 id="holidaysTitle">Holidays this month</h2>
+        </div>
+        <span class="tool-icon">🎉</span>
+      </div>
+      <div id="holidaysList" class="holidays-list"></div>
+    </section>
+
+    <section class="converter-card">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow" id="converterEyebrow">DATE TOOL</span>
+          <h2 id="converterTitle">Date converter</h2>
+        </div>
+        <span class="tool-icon">⇄</span>
+      </div>
+      <label for="gregorianInput" id="gregorianLabel">Gregorian date</label>
+      <div class="convert-row">
+        <input id="gregorianInput" type="date">
+        <button id="convertBtn">Convert</button>
+      </div>
+      <div id="conversionResult" class="result" aria-live="polite">Choose a date to see its Ethiopian equivalent.</div>
+    </section>
+
+    <section class="months-card">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow" id="monthsEyebrow">THE ETHIOPIAN YEAR</span>
+          <h2 id="monthsTitle">13 months</h2>
+        </div>
+      </div>
+      <div class="months-list" id="monthsList"></div>
+    </section>
+
+    <footer>
+      <span>የኢትዮጵያ ቀን መቁጠሪያ</span>
+      <span>13 ወራት · 1 ዓመት</span>
+    </footer>
+  </main>
+
+  <script>
+    const MONTHS = [
+      ["መስከረም","Meskerem"],["ጥቅምት","Tikimt"],["ኅዳር","Hidar"],["ታኅሣሥ","Tahsas"],
+      ["ጥር","Tir"],["የካቲት","Yekatit"],["መጋቢት","Megabit"],["ሚያዝያ","Miyazya"],
+      ["ግንቦት","Ginbot"],["ሰኔ","Sene"],["ሐምሌ","Hamle"],["ነሐሴ","Nehase"],["ጳጉሜ","Pagume"]
+    ];
+    const WEEK = [
+      ["እሑድ","Sun"],["ሰኞ","Mon"],["ማክሰኞ","Tue"],
+      ["ረቡዕ","Wed"],["ሐሙስ","Thu"],["ዓርብ","Fri"],["ቅዳሜ","Sat"]
+    ];
+    const HOLIDAYS = {
+      "1-1": ["እንቁጣጣሽ (አዲስ ዓመት)", "Enkutatash (Ethiopian New Year)"],
+      "1-17": ["መስቀል", "Meskel"],
+      "4-29": ["ገና (ልደት)", "Genna (Ethiopian Christmas)"],
+      "5-11": ["ጥምቀት", "Timket (Epiphany)"],
+      "6-23": ["የአድዋ ድል በዓል", "Adwa Victory Day"],
+      "8-23": ["የዓለም የሠራተኞች ቀን", "International Labour Day"],
+      "8-27": ["የአርበኞች ቀን", "Patriots' Victory Day"],
+      "9-20": ["የደርግ ውድቀት", "Derg Downfall Day"]
+    };
+
+    let language = "am", shownYear, shownMonth, selected = null;
+    const $ = id => document.getElementById(id);
+    const isLeap = y => y % 4 === 3;
+    const startJdn = y => 1724221 + 365 * (y - 1) + Math.floor(y / 4);
+    function gregorianToJdn(y, m, d){ return Math.floor(Date.UTC(y, m - 1, d) / 86400000 + 2440588); }
+    function jdnToGregorian(j){ const date = new Date((j - 2440588) * 86400000); return { y: date.getUTCFullYear(), m: date.getUTCMonth() + 1, d: date.getUTCDate() }; }
+    function toEthiopian(y, m, d){
+      const j = gregorianToJdn(y, m, d);
+      let ey = y - 7;
+      while (startJdn(ey) > j) ey--;
+      while (startJdn(ey + 1) <= j) ey++;
+      const offset = j - startJdn(ey);
+      return { year: ey, month: Math.floor(offset / 30) + 1, day: offset % 30 + 1, jdn: j };
+    }
+    function toGregorian(y, m, d){ return jdnToGregorian(startJdn(y) + (m - 1) * 30 + d - 1); }
+    function pad(n){ return String(n).padStart(2, "0"); }
+    // Ethiopic numerals: ones/tens, hundreds (፻), and ten-thousands (፼).
+    const GEEZ_ONES = ["", "፩", "፪", "፫", "፬", "፭", "፮", "፯", "፰", "፱"];
+    const GEEZ_TENS = ["", "፲", "፳", "፴", "፵", "፶", "፷", "፸", "፹", "፺"];
+    function geezUnder100(n){ return GEEZ_TENS[Math.floor(n / 10)] + GEEZ_ONES[n % 10]; }
+    function toGeez(n){
+      n = Math.floor(Math.abs(Number(n)));
+      if (!n) return "0";
+      let out = "";
+      if (n >= 10000){
+        const high = Math.floor(n / 10000);
+        out += (high === 1 ? "" : geezUnder100(high)) + "፼";
+        n %= 10000;
+      }
+      if (n >= 100){
+        const hundreds = Math.floor(n / 100);
+        out += (hundreds === 1 ? "" : geezUnder100(hundreds)) + "፻";
+        n %= 100;
+      }
+      return out + geezUnder100(n);
+    }
+    let useGeez = true;
+    const numeral = n => useGeez ? toGeez(n) : String(n);
+    function dateText(e){ return `${MONTHS[e.month - 1][language === "am" ? 0 : 1]} ${e.day}, ${e.year} ዓ.ም.`; }
+    function weekdayIndex(jdn){ return (jdn + 1) % 7; }
+
+    function applyTheme(theme){
+      document.documentElement.setAttribute("data-theme", theme);
+      const isDark = theme === "dark";
+      $("themeBtn").textContent = isDark
+        ? (language === "am" ? "☀️ ብርሃን" : "☀️ Light")
+        : (language === "am" ? "🌙 ጨለማ" : "🌙 Dark");
+    }
+    function initTheme(){
+      const saved = localStorage.getItem("eth-cal-theme");
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      applyTheme(saved || (prefersDark ? "dark" : "light"));
+    }
+
+    function renderHolidaysList(monthDays){
+      const am = language === "am";
+      const monthName = MONTHS[shownMonth - 1][am ? 0 : 1];
+      const items = [];
+      for (let day = 1; day <= monthDays; day++){
+        const h = HOLIDAYS[`${shownMonth}-${day}`];
+        if (h){
+          const g = toGregorian(shownYear, shownMonth, day);
+          items.push(
+            `<div class="holiday-item"><strong>${am ? h[0] : h[1]}</strong><span>${monthName} ${numeral(day)} · ${g.d}/${g.m}/${g.y}</span></div>`
+          );
+        }
+      }
+      $("holidaysList").innerHTML = items.length
+        ? items.join("")
+        : `<p class="no-holidays">${am ? "በዚህ ወር የተመዘገበ ቋሚ በዓል የለም።" : "No fixed public holidays listed in this month."}</p>`;
+    }
+
+    function render(){
+      const am = language === "am";
+      const now = new Date(), today = toEthiopian(now.getFullYear(), now.getMonth() + 1, now.getDate());
+      $("todayDate").textContent = am ? `${MONTHS[today.month - 1][0]} ${numeral(today.day)} ቀን ${numeral(today.year)} ዓ.ም.` : `${MONTHS[today.month - 1][1]} ${numeral(today.day)}, ${numeral(today.year)} E.C.`;
+      $("gregorianToday").textContent = am
+        ? `${now.toLocaleDateString("am-ET", { weekday: "long" })} · የኢትዮጵያ ዘመን`
+        : `${now.toLocaleDateString("en-US", { weekday: "long" })} · Ethiopian calendar`;
+      $("monthName").textContent = MONTHS[shownMonth - 1][am ? 0 : 1];
+      $("yearName").textContent = `${numeral(shownYear)} ዓ.ም.`;
+      $("weekdays").innerHTML = WEEK.map(w => `<div>${w[am ? 0 : 1]}</div>`).join("");
+
+      const firstJdn = startJdn(shownYear) + (shownMonth - 1) * 30;
+      const offset = weekdayIndex(firstJdn), count = shownMonth === 13 ? (isLeap(shownYear) ? 6 : 5) : 30;
+      let html = "";
+      for (let i = 0; i < offset; i++) html += '<div class="day empty"></div>';
+      for (let day = 1; day <= count; day++){
+        const g = toGregorian(shownYear, shownMonth, day);
+        const isToday = shownYear === today.year && shownMonth === today.month && day === today.day;
+        const isSelected = selected && selected.year === shownYear && selected.month === shownMonth && selected.day === day;
+        const holiday = HOLIDAYS[`${shownMonth}-${day}`];
+        html += `<button class="day ${holiday ? "is-holiday" : ""} ${isToday ? "today" : ""} ${isSelected ? "selected" : ""}" data-day="${day}" aria-label="${MONTHS[shownMonth - 1][1]} ${day}${holiday ? ", " + holiday[1] : ""}"><span>${numeral(day)}</span><span class="greg">${g.d}/${g.m}</span>${holiday ? '<i class="dot"></i>' : ""}</button>`;
+      }
+      $("daysGrid").innerHTML = html;
+      $("daysGrid").querySelectorAll("[data-day]").forEach(b => b.addEventListener("click", () => {
+        selected = { year: shownYear, month: shownMonth, day: +b.dataset.day };
+        render();
+      }));
+
+      const banner = $("selectedHolidayBanner");
+      if (selected && selected.year === shownYear && selected.month === shownMonth){
+        const selHoliday = HOLIDAYS[`${selected.month}-${selected.day}`];
+        if (selHoliday){
+          banner.textContent = `🎉 ${MONTHS[selected.month - 1][am ? 0 : 1]} ${numeral(selected.day)}: ${am ? selHoliday[0] : selHoliday[1]}`;
+          banner.classList.add("show");
+        } else {
+          banner.classList.remove("show");
+        }
+      } else {
+        banner.classList.remove("show");
+      }
+
+      $("todayBtn").textContent = am ? "ወደ ዛሬ" : "Today";
+      $("todayLegend").textContent = am ? "ዛሬ" : "Today";
+      $("holidayLegend").textContent = am ? "በዓል" : "Holiday";
+
+      renderHolidaysList(count);
+
+      $("monthsList").innerHTML = MONTHS.map((m, i) =>
+        `<button type="button" class="month-chip ${i + 1 === shownMonth ? "active" : ""}" data-month="${i + 1}"><strong>${m[am ? 0 : 1]}</strong><span>${numeral(i === 12 ? (isLeap(shownYear) ? 6 : 5) : 30)} ${am ? "ቀናት" : "days"}</span></button>`
+      ).join("");
+      $("monthsList").querySelectorAll("[data-month]").forEach(button => button.addEventListener("click", () => {
+        shownMonth = Number(button.dataset.month);
+        selected = null;
+        render();
+        document.querySelector(".calendar-card").scrollIntoView({ behavior: "smooth", block: "start" });
+      }));
+    }
+
+    function setLanguage(){
+      const am = language === "am";
+      $("appTitle").textContent = am ? "የኢትዮጵያ ቀን መቁጠሪያ" : "Ethiopian Calendar";
+      $("appSubtitle").textContent = am ? "የእርስዎ ቀን፣ ባህልዎ" : "Your dates, your tradition";
+      $("todayLabel").textContent = am ? "የዛሬ የኢትዮጵያ ቀን" : "TODAY IN ETHIOPIA";
+      $("holidaysEyebrow").textContent = am ? "የሕዝብ በዓላት" : "PUBLIC HOLIDAYS";
+      $("holidaysTitle").textContent = am ? "የወሩ በዓላት" : "Holidays this month";
+      $("converterEyebrow").textContent = am ? "የቀን መቀየሪያ" : "DATE TOOL";
+      $("converterTitle").textContent = am ? "ቀን መቀየሪያ" : "Date converter";
+      $("gregorianLabel").textContent = am ? "የፈረንጆች ቀን" : "Gregorian date";
+      $("convertBtn").textContent = am ? "ቀይር" : "Convert";
+      $("monthsEyebrow").textContent = am ? "የኢትዮጵያ ዓመት" : "THE ETHIOPIAN YEAR";
+      $("monthsTitle").textContent = am ? "13 ወራት" : "13 months";
+      $("langBtn").textContent = am ? "EN" : "አማ";
+      applyTheme(document.documentElement.getAttribute("data-theme") || "light");
+      render();
+    }
+
+    $("prevMonth").onclick = () => { if (--shownMonth < 1){ shownMonth = 13; shownYear--; } selected = null; render(); };
+    $("nextMonth").onclick = () => { if (++shownMonth > 13){ shownMonth = 1; shownYear++; } selected = null; render(); };
+    $("todayBtn").onclick = () => { const n = new Date(), e = toEthiopian(n.getFullYear(), n.getMonth() + 1, n.getDate()); shownYear = e.year; shownMonth = e.month; selected = { year: e.year, month: e.month, day: e.day }; render(); };
+    $("numeralBtn").onclick = () => {
+      useGeez = !useGeez;
+      $("numeralBtn").setAttribute("aria-pressed", String(useGeez));
+      $("numeralBtn").textContent = useGeez ? "፩፪ ግዕዝ ✓" : "123 አረብኛ";
+      render();
+    };
+    $("langBtn").onclick = () => { language = language === "en" ? "am" : "en"; setLanguage(); };
+    $("themeBtn").onclick = () => {
+      const current = document.documentElement.getAttribute("data-theme") || "light";
+      const next = current === "dark" ? "light" : "dark";
+      localStorage.setItem("eth-cal-theme", next);
+      applyTheme(next);
+    };
+    $("convertBtn").onclick = () => {
+      const value = $("gregorianInput").value;
+      if (!value){ $("conversionResult").textContent = language === "am" ? "እባክዎ ቀን ይምረጡ።" : "Please choose a date."; return; }
+      const [y, m, d] = value.split("-").map(Number), e = toEthiopian(y, m, d);
+      const name = MONTHS[e.month - 1][language === "am" ? 0 : 1];
+      $("conversionResult").textContent = language === "am" ? `${name} ${numeral(e.day)} ቀን ${numeral(e.year)} ዓ.ም.` : `${name} ${numeral(e.day)}, ${numeral(e.year)} E.C.`;
+    };
+
+    const now = new Date(), eth = toEthiopian(now.getFullYear(), now.getMonth() + 1, now.getDate());
+    shownYear = eth.year;
+    shownMonth = eth.month;
+    $("gregorianInput").value = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    initTheme();
+    setLanguage();
+    $("conversionResult").textContent = language === "am" ? "የፈረንጆችን ቀን መርጠው ይቀይሩ።" : "Choose a date to see its Ethiopian equivalent.";
+  </script>
+</body>
+</html>
